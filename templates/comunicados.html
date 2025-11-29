@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comunidade SESI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/comunicados.css') }}">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css&#39; rel='stylesheet'>
+     <!-- Boxicons -->
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- ==== Top Bar ==== -->
+    <div class="top-bar"><span></span></div>
+
+    <!-- ==== Header ==== -->
+    <header>
+        <a href="{{ url_for('home') }}" class="logo-area">
+            <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo SESI">
+            <div class="logo-text">SISTEMA EDUCACIONAL<br>COMUNICATIVO</div>
+        </a>
+        <div class="user-area">
+            <i class="bx bx-user-circle user-icon" id="userMenu"></i>
+            <div class="dropdown" id="dropdownMenu">
+                <a href="{{ url_for('login') }}"><i class='bx bx-log-out'></i>Sair da Conta</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==== Navbar ==== -->
+    <nav>
+        <a href="{{ url_for('home') }}"><i class="bx bx-log-out"></i> Voltar</a>
+        <a href="{{ url_for('chats') }}"><i class="bx bx-chat"></i> Chats</a>
+        <a href="{{ url_for('calendario') }}"><i class="bx bx-calendar"></i> Calendário</a>
+        <a href="{{ url_for('sala') }}"><i class="bx bx-door-open"></i> Sala</a>
+        <a href="{{ url_for('biblioteca') }}"><i class="bx bx-book"></i> Biblioteca</a>
+    </nav>
+
+    <main>
+        <div class="comunicados-container">
+            <!-- Cabeçalho com Título e Filtro -->
+            <div class="comunicados-header">
+                <div class="header-title-section">
+                    <h1><i class="bx bx-bell"></i> Mural de Comunicados</h1>
+                    <p class="header-subtitle">Fique por dentro das novidades e informações importantes da escola</p>
+                </div>
+               
+                <div class="filtro-prioridade">
+                    <label for="filtro"><i class="bx bx-filter"></i> Filtrar por Prioridade:</label>
+                    <select id="filtro">
+                        <option value="Todas">Todas as Prioridades</option>
+                        <option value="Alta">🔴 Alta</option>
+                        <option value="Média">🟡 Média</option>
+                        <option value="Baixa">🟢 Baixa</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Grid de Comunicados -->
+            <div class="comunicados-grid">
+                {% for id, titulo, data, descricao, prioridade in comunicados %}
+                <div class="comunicado-card" data-id="{{ id }}" data-prioridade="{{ prioridade }}" onclick="openViewModal({{ id }})">
+                    <div class="card-prioridade {{ 'prioridade-' + prioridade.lower() }}">
+                        <i class="bx bx-error-circle"></i> {{ prioridade | upper }}
+                    </div>
+                   
+                    <div class="card-content">
+                        <h2 class="card-title">{{ titulo }}</h2>
+                       
+                        <div class="card-meta">
+                            <span class="card-data">
+                                <i class="bx bx-calendar"></i> {{ data }}
+                            </span>
+                        </div>
+                       
+                        <p class="card-description">{{ descricao | truncate(150, True) }}</p>
+                       
+                   
+                    </div>
+                   
+                    {% if usuario_tipo == 'adm' or usuario_tipo == 'professor' %}
+                    <div class="card-actions" onclick="event.stopPropagation()">
+                        <button class="btn-excluir" onclick="deleteComunicado({{ id }})">
+                            <i class="bx bx-trash"></i> Excluir
+                        </button>
+                    </div>
+                    {% endif %}
+                </div>
+                {% else %}
+                <div class="no-comunicados">
+                    <i class="bx bx-info-circle"></i>
+                    <p>Nenhum comunicado encontrado.</p>
+                    <p class="no-comunicados-subtitle">Novos comunicados aparecerão aqui quando forem publicados.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </main>
+
+    <!-- Botão Flutuante de Adicionar -->
+    {% if usuario_tipo == 'adm' or usuario_tipo == 'professor' %}
+    <button class="btn-flutuante-adicionar" onclick="openModal('add')" title="Adicionar novo comunicado">
+        <i class="bx bx-plus"></i>
+    </button>
+    {% endif %}
+
+    <!-- Modal de Adicionar/Editar -->
+    <div id="comunicadoModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <h2 id="modalTitle"></h2>
+            <form id="comunicadoForm">
+                <input type="hidden" id="comunicadoId">
+               
+                <div class="form-group">
+                    <label for="titulo"><i class="bx bx-text"></i> Título:</label>
+                    <input type="text" id="titulo" name="titulo" placeholder="Digite o título do comunicado" required>
+                </div>
+               
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="data"><i class="bx bx-calendar"></i> Data:</label>
+                        <input type="date" id="data" name="data" required>
+                    </div>
+                   
+                    <div class="form-group">
+                        <label for="prioridade"><i class="bx bx-flag"></i> Prioridade:</label>
+                        <select id="prioridade" name="prioridade" required>
+                            <option value="Baixa">🟢 Baixa</option>
+                            <option value="Média">🟡 Média</option>
+                            <option value="Alta">🔴 Alta</option>
+                        </select>
+                    </div>
+                </div>
+               
+                <div class="form-group">
+                    <label for="descricao"><i class="bx bx-detail"></i> Descrição:</label>
+                    <textarea id="descricao" name="descricao" rows="6" placeholder="Digite a descrição completa do comunicado" required></textarea>
+                </div>
+               
+                <button type="submit" id="submitBtn" class="btn-submit"></button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Visualização -->
+    <div id="viewModal" class="modal">
+        <div class="modal-content modal-view">
+            <span class="close-btn" onclick="closeViewModal()">&times;</span>
+           
+            <div class="view-header">
+                <h2 id="viewTitle"></h2>
+                <div class="view-badge">
+                    <span id="viewPrioridade" class="prioridade-badge"></span>
+                </div>
+            </div>
+           
+            <div class="view-meta">
+                <span class="view-meta-item">
+                    <i class="bx bx-calendar"></i> <strong>Data:</strong> <span id="viewDate"></span>
+                </span>
+            </div>
+           
+            <hr class="view-divider">
+           
+            <div class="view-content">
+                <p id="viewDescription"></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/comunicados.js') }}"></script>
+    <script>
+
+        // Script para o dropdown do usuário
+        document.getElementById('userMenu').addEventListener('click', function() {
+            document.getElementById('dropdownMenu').classList.toggle('active');
+        });
+       
+        window.onclick = function(event) {
+            if (!event.target.matches('#userMenu')) {
+                var dropdowns = document.getElementsByClassName("dropdown");
+                for (var i = 0; i < dropdowns.length; i++) {
+                    var openDropdown = dropdowns[i];
+                    if (openDropdown.classList.contains('active')) {
+                        openDropdown.classList.remove('active');
+                    }
+                }
+            }
+        }
+
+        // ======================================
+// 📢 LÓGICA DE COMUNICADOS (CRUD)
+// ======================================
+
+const API_URL = '/api/comunicados';
+
+// --- Funções do Modal de Adicionar/Editar ---
+
+function openModal(mode, id = null) {
+    const modal = document.getElementById('comunicadoModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const submitBtn = document.getElementById('submitBtn');
+    const comunicadoId = document.getElementById('comunicadoId');
+    const form = document.getElementById('comunicadoForm');
+   
+    form.reset(); // Limpa o formulário
+
+    if (mode === 'add') {
+        modalTitle.textContent = 'Adicionar Novo Comunicado';
+        submitBtn.textContent = 'Publicar Comunicado';
+        comunicadoId.value = '';
+        modal.style.display = 'block';
+    } else if (mode === 'edit' && id) {
+        modalTitle.textContent = 'Editar Comunicado';
+        submitBtn.textContent = 'Salvar Alterações';
+        comunicadoId.value = id;
+       
+        // 1. Buscar dados do comunicado
+        fetch(`${API_URL}/${id}`)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Erro ao buscar comunicado');
+                }
+                return response.json();
+            })
+            .then(data => {
+                // 2. Preencher o formulário
+                document.getElementById('titulo').value = data.titulo;
+                document.getElementById('data').value = data.data;
+                document.getElementById('prioridade').value = data.prioridade;
+                document.getElementById('descricao').value = data.descricao;
+               
+                modal.style.display = 'block';
+            })
+            .catch(error => {
+                console.error('Erro:', error);
+                alert('Não foi possível carregar os dados do comunicado para edição.');
+            });
+    }
+}
+
+function closeModal() {
+    document.getElementById('comunicadoModal').style.display = 'none';
+}
+
+// --- Função de Submissão do Formulário ---
+
+document.getElementById('comunicadoForm').addEventListener('submit', function(event) {
+    event.preventDefault();
+   
+    const comunicadoId = document.getElementById('comunicadoId').value;
+    const url = API_URL; // A rota é a mesma para POST (criação/edição) no Flask
+   
+    const data = {
+        id: comunicadoId || null,
+        titulo: document.getElementById('titulo').value,
+        data: document.getElementById('data').value,
+        prioridade: document.getElementById('prioridade').value,
+        descricao: document.getElementById('descricao').value
+    };
+   
+    // O Flask usa POST para criar e atualizar na rota /api/comunicados
+    fetch(url, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Erro ao salvar o comunicado.');
+        }
+        return response.json();
+    })
+    .then(result => {
+        alert(result.message);
+        closeModal();
+        // Recarrega a página para ver a alteração
+        window.location.reload();
+    })
+    .catch(error => {
+        console.error('Erro:', error);
+        alert('Ocorreu um erro ao salvar o comunicado.');
+    });
+});
+
+// --- Função de Exclusão ---
+
+function deleteComunicado(id) {
+    if (confirm('Tem certeza que deseja excluir este comunicado?')) {
+        fetch(`${API_URL}/${id}`, {
+            method: 'DELETE',
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Erro ao excluir o comunicado.');
+            }
+            return response.json();
+        })
+        .then(result => {
+            alert(result.message);
+            // Remove o card da tela ou recarrega
+            window.location.reload();
+        })
+        .catch(error => {
+            console.error('Erro:', error);
+            alert('Ocorreu um erro ao excluir o comunicado.');
+        });
+    }
+}
+
+// --- Funções do Modal de Visualização ---
+
+function openViewModal(id) {
+    const modal = document.getElementById('viewModal');
+   
+    // 1. Buscar dados do comunicado
+    fetch(`${API_URL}/${id}`)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Erro ao buscar comunicado');
+            }
+            return response.json();
+        })
+        .then(data => {
+            // 2. Preencher o modal de visualização
+            document.getElementById('viewTitle').textContent = data.titulo;
+            document.getElementById('viewDate').textContent = data.data;
+            document.getElementById('viewDescription').textContent = data.descricao;
+           
+            const viewPrioridade = document.getElementById('viewPrioridade');
+            viewPrioridade.textContent = data.prioridade.toUpperCase();
+           
+            // Limpa classes de prioridade antigas
+            viewPrioridade.className = 'prioridade-badge';
+            viewPrioridade.classList.add(`prioridade-${data.prioridade.toLowerCase()}`);
+           
+            modal.style.display = 'block';
+        })
+        .catch(error => {
+            console.error('Erro:', error);
+            alert('Não foi possível carregar os detalhes do comunicado.');
+        });
+}
+
+function closeViewModal() {
+    document.getElementById('viewModal').style.display = 'none';
+}
+
+// --- Lógica de Filtro (A ser implementada se necessário) ---
+// O filtro pode ser implementado no frontend ou backend.
+// Por enquanto, apenas a lógica de CRUD está sendo focada.
+
+// Fechar modais ao clicar fora
+window.onclick = function(event) {
+    const modalAddEdit = document.getElementById('comunicadoModal');
+    const modalView = document.getElementById('viewModal');
+   
+    if (event.target == modalAddEdit) {
+        closeModal();
+    }
+    if (event.target == modalView) {
+        closeViewModal();
+    }
+}
+
+    </script>
+</body>
+</html>

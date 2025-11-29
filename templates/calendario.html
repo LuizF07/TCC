@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo.png') }}">
+  <title>Comunidade SESI</title>
+
+  <!-- Boxicons -->
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/calendario.css') }}">
+</head>
+<body>
+  <!-- ==== Top Bar ==== -->
+  <div class="top-bar"><span></span></div>
+
+  <!-- ==== Header ==== -->
+ <header>
+  <a href="{{ url_for('home') }}" class="logo-area">
+    <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo SESI">
+    <div class="logo-text">SISTEMA EDUCACIONAL<br>COMUNICATIVO</div>
+  </a>
+  <div class="user-area">
+    <i class="bx bx-user-circle user-icon" id="userMenu"></i>
+    <div class="dropdown" id="dropdownMenu">
+      <a href="{{ url_for('login') }}"><i class='bx bx-log-out'></i> Sair da Conta</a>
+    </div>
+  </div>
+</header>
+
+  <!-- Navbar -->
+  <nav>
+    <a href="{{ url_for('home') }}"><i class="bx bx-log-out"></i> Voltar</a>
+    <a href="{{ url_for('chats') }}"><i class="bx bx-chat"></i> Chats</a>
+    <a href="{{ url_for('comunicados') }}"><i class="bx bx-bell"></i> Comunicados</a>
+    <a href="{{ url_for('sala') }}"><i class="bx bx-door-open"></i> Sala</a>
+    <a href="{{ url_for('biblioteca') }}"><i class="bx bx-book"></i> Biblioteca</a>
+  </nav>
+
+  <div class="titulo-pagina">
+    <h2>Calendário da Sala 2DD</h2>
+  </div>
+
+  <!-- Conteúdo do Calendário -->
+  <main>
+    <div class="container">
+
+      <!-- Seta esquerda -->
+      <div class="seta-esquerda">
+        <a href="/calendario?ano={{ ano_anterior }}&mes={{ mes_anterior }}">
+          <i class='bx bx-chevron-left'></i>
+        </a>
+      </div>
+
+      <!-- Calendário -->
+      <div class="calendario">
+        <h1>{{ nome_mes }} {{ ano }}</h1>
+        <div class="semana">
+          <div>Seg</div><div>Ter</div><div>Qua</div>
+          <div>Qui</div><div>Sex</div><div>Sab</div><div>Dom</div>
+        </div>
+        <div class="dias">
+          {% for dia in dias %}
+            {% if dia == 0 %}
+              <div class="vazio"></div>
+            {% else %}
+              <div class="dia" data-dia="{{ dia }}">
+                {{ dia }}
+                <span class="marcador" style="display:none;">📌</span>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Seta direita -->
+      <div class="seta-direita">
+        <a href="/calendario?ano={{ ano_proximo }}&mes={{ mes_proximo }}">
+          <i class='bx bx-chevron-right'></i>
+        </a>
+      </div>
+
+      <!-- Notas -->
+      <div class="notas">
+        <h2>Tarefas</h2>
+        <div id="listaNotas"></div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Modal para adicionar tarefas -->
+  <div class="modal" id="modal">
+    <div class="modal-content">
+      <span class="close" id="closeModal">&times;</span>
+      <h3>Adicionar Lição</h3>
+      <input type="text" id="novaTarefa" placeholder="Digite a lição...">
+      <button class="adicionar" id="btnAdicionar">Adicionar</button>
+    </div>
+  </div>
+
+  <script>
+
+    // ==============================
+// 📌 MENU DROPDOWN DO USUÁRIO
+// ==============================
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Ícone do usuário (clicável)
+    const userIcon = document.getElementById("userMenu");
+
+    // Menu dropdown
+    const dropdown = document.getElementById("dropdownMenu");
+
+    // Abrir / Fechar ao clicar no ícone
+    userIcon.addEventListener("click", () => {
+        dropdown.classList.toggle("show");
+    });
+
+    // Fechar ao clicar fora
+    document.addEventListener("click", (event) => {
+        if (!userIcon.contains(event.target) && !dropdown.contains(event.target)) {
+            dropdown.classList.remove("show");
+        }
+    });
+});
+
+const userMenu = document.getElementById("userMenu");
+const dropdownMenu = document.getElementById("dropdownMenu");
+userMenu.addEventListener("click", () => dropdownMenu.classList.toggle("active"));
+
+const modal = document.getElementById("modal");
+const closeModal = document.getElementById("closeModal");
+const btnAdicionar = document.getElementById("btnAdicionar");
+const novaTarefa = document.getElementById("novaTarefa");
+const listaNotas = document.getElementById("listaNotas");
+
+let tarefas = {};
+
+// ============================
+// ABRIR MODAL AO CLICAR NO DIA
+// ============================
+document.querySelectorAll(".dia").forEach(dia => {
+    dia.addEventListener("click", () => {
+        modal.style.display = "flex";
+        modal.setAttribute("data-dia", dia.dataset.dia);
+        modal.setAttribute("data-mes", {{ mes }});
+        modal.setAttribute("data-ano", {{ ano }});
+    });
+});
+
+closeModal.addEventListener("click", () => modal.style.display = "none");
+
+// ======================================
+// CARREGAR TAREFAS DO BANCO (MySQL)
+// ======================================
+async function carregarTarefas() {
+    const resp = await fetch(`/api/tarefas?ano={{ ano }}&mes={{ mes }}`);
+    tarefas = await resp.json();
+    atualizarTarefas();
+}
+
+// ======================================
+// ADICIONAR TAREFA
+// ======================================
+btnAdicionar.addEventListener("click", async () => {
+    const dia = modal.getAttribute("data-dia");
+    const mes = modal.getAttribute("data-mes");
+    const ano = modal.getAttribute("data-ano");
+    const texto = novaTarefa.value.trim();
+
+    if (!texto) return;
+
+    await fetch("/api/tarefas", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dia, mes, ano, texto })
+    });
+
+    novaTarefa.value = "";
+    modal.style.display = "none";
+    carregarTarefas();
+});
+
+// ======================================
+// EXIBIR TAREFAS NA TELA
+// ======================================
+function atualizarTarefas() {
+    listaNotas.innerHTML = "";
+
+    document.querySelectorAll(".dia").forEach(diaElem => {
+        const diaNum = diaElem.dataset.dia;
+        const marcador = diaElem.querySelector(".marcador");
+
+        if (tarefas[diaNum]) marcador.style.display = "inline";
+        else marcador.style.display = "none";
+    });
+
+    for (const dia in tarefas) {
+        tarefas[dia].forEach((tarefa) => {
+            const div = document.createElement("div");
+            div.classList.add("nota-item");
+            div.innerHTML = `
+                <strong>${dia}:</strong> 
+                <span class="texto-tarefa">${tarefa.texto}</span>
+                <button class="editar" onclick="editar(${tarefa.id}, '${tarefa.texto}')">Editar</button>
+                <button class="apagar" onclick="apagar(${tarefa.id})">Apagar</button>`;
+            listaNotas.appendChild(div);
+        });
+    }
+}
+
+// ======================================
+// APAGAR TAREFA
+// ======================================
+async function apagar(id) {
+    await fetch(`/api/tarefas/${id}`, { method: "DELETE" });
+    carregarTarefas();
+}
+
+// ======================================
+// EDITAR TAREFA
+// ======================================
+async function editar(id, antigo) {
+    const novo = prompt("Editar tarefa:", antigo);
+    if (!novo) return;
+
+    await fetch(`/api/tarefas/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ texto: novo })
+    });
+
+    carregarTarefas();
+}
+
+carregarTarefas();
+</script>
+  
+</body>
+</html>

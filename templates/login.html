@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+     <meta charset="UTF-8">
+     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+     
+     <!-- Ícone da aba do navegador -->
+     <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo.png') }}">
+
+     <title>Comunidade SESI</title>
+
+     <!-- CSS principal da página -->
+     <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+
+     <!-- Font Awesome para ícones -->
+     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<!-- EXIBIR FLASH MESSAGES ENVIADAS PELO FLASK (sucesso, erro, avisos) -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div id="flash-messages">
+      {% for category, message in messages %}
+        <!-- Cada mensagem recebe sua categoria (ex: success, error) -->
+        <div class="flash-message {{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<div class="container">
+     <div class="card-login">
+
+         <!-- Imagem de fundo ou área decorativa do lado esquerdo -->
+         <div class="imagem-fundo"></div>
+
+         <!-- Conteúdo do formulário de login -->
+         <div class="conteudo-login">
+             
+             <!-- Título do card -->
+             <h1>Faça seu login</h1>
+
+             <!-- Formulário que envia usuário e senha via método POST -->
+             <form method="POST" class="form">
+
+                 <!-- Campo de usuário -->
+                 <div class="input-box">
+                     <i class="fa-solid fa-user icon"></i> <!-- Ícone -->
+                     <input type="text" name="usuario" placeholder="Usuário" required>
+                 </div>
+
+                 <!-- Campo de senha -->
+                 <div class="input-box">
+                     <i class="fa-solid fa-lock icon"></i> <!-- Ícone cadeado -->
+
+                     <!-- Input da senha -->
+                     <input id="senha" type="password" name="senha" placeholder="Senha" required>
+
+                     <!-- Ícone para mostrar/ocultar senha -->
+                     <i id="toggleSenha" class="fa-solid fa-eye eye"></i>
+                 </div>
+
+                 <!-- Botão para enviar o formulário -->
+                 <button type="submit" class="login-btn">Entrar</button>
+
+             </form>
+         </div>
+    </div>
+</div>
+
+<script>
+     // SCRIPT PARA MOSTRAR/ESCONDER A SENHA
+     const toggle = document.getElementById("toggleSenha"); // Ícone do olho
+     const inputSenha = document.getElementById("senha");   // Campo de senha
+
+     toggle.addEventListener("click", () => {
+
+         // Verifica se o input está como "password"
+         const isPassword = inputSenha.type === "password";
+
+         // Troca para texto ou password
+         inputSenha.type = isPassword ? "text" : "password";
+
+         // Alterna os ícones (olho aberto / olho fechado)
+         toggle.classList.toggle("fa-eye");
+         toggle.classList.toggle("fa-eye-slash");
+     });
+</script>
+
+</body>
+</html>

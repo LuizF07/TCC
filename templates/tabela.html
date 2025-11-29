@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <!-- Define o padrão de caracteres e configura a responsividade -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Ícone da aba -->
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo.png') }}">
+
+  <title>Comunidade SESI</title>
+
+  <!-- Importa os ícones Boxicons -->
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+
+  <!-- Arquivo CSS principal da página -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tabela.css') }}">
+</head>
+
+<body>
+  <!-- Barra superior decorativa -->
+  <div class="top-bar"><span></span></div>
+
+  <!-- ==== Header com logo e menu do usuário ==== -->
+  <header>
+    <!-- Área da logo que redireciona para home -->
+    <a href="{{ url_for('home') }}" class="logo-area">
+      <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo SESI">
+      <div class="logo-text">SISTEMA EDUCACIONAL<br>COMUNICATIVO</div>
+    </a>
+
+    <!-- Área do usuário (ícone e dropdown) -->
+    <div class="user-area">
+      <!-- Ícone que abre menu -->
+      <i class="bx bx-user-circle user-icon" id="userMenu"></i>
+
+      <!-- Menu suspenso -->
+      <div class="dropdown" id="dropdownMenu">
+        <a href="{{ url_for('login') }}"><i class='bx bx-log-out'></i>Sair da Conta</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==== Navbar com botões de navegação ==== -->
+  <nav>
+    <a href="{{ url_for('home') }}"><i class="bx bx-home"></i>Home</a>
+  </nav>
+
+  <!-- ==== Exibe mensagens flash do Flask ==== -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-container">
+        {% for category, message in messages %}
+          <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- ==== Conteúdo principal ==== -->
+  <main class="container">
+
+      <!-- Botões de abas para Alunos e Professores -->
+      <div class="tabs">
+          <button class="tab active" onclick="showTab('alunos')">
+            Alunos ({{ alunos|length }})
+          </button>
+
+          <button class="tab" onclick="showTab('professor')">
+            Professores ({{ professores|length }})
+          </button>
+      </div>
+
+      <!-- ==== Tabela de alunos ==== -->
+      <div id="alunos" class="tab-content active">
+          <table>
+              <thead>
+                  <tr>
+                      <th>ID</th>
+                      <th>Usuário</th>
+                      <th>Data de Cadastro</th>
+                      <th>Ações</th>
+                  </tr>
+              </thead>
+
+              <tbody>
+                  {% if alunos %}
+                      {% for aluno in alunos %}
+                      <tr>
+                          <!-- aluno[0] = ID / aluno[1] = nome / aluno[3] = data -->
+                          <td>{{ aluno[0] }}</td>
+                          <td>{{ aluno[1] }}</td>
+                          <td>{{ aluno[3].strftime('%d/%m/%Y %H:%M') if aluno[3] else '-' }}</td>
+
+                          <!-- Botão de deletar com função JS -->
+                          <td>
+                              <button class="btn-delete"
+                                onclick="deletarUsuario({{ aluno[0] }}, '{{ aluno[1] }}')">
+                                Deletar
+                              </button>
+                          </td>
+                      </tr>
+                      {% endfor %}
+                  {% else %}
+                      <!-- Caso não haja alunos cadastrados -->
+                      <tr>
+                          <td colspan="4" class="empty">Nenhum aluno cadastrado</td>
+                      </tr>
+                  {% endif %}
+              </tbody>
+          </table>
+      </div>
+
+      <!-- ==== Tabela de professores ==== -->
+      <div id="professor" class="tab-content">
+          <table>
+              <thead>
+                  <tr>
+                      <th>ID</th>
+                      <th>Usuário</th>
+                      <th>Data de Cadastro</th>
+                      <th>Ações</th>
+                  </tr>
+              </thead>
+
+              <tbody>
+                  {% if professores %}
+                      {% for professor in professores %}
+                      <tr>
+                          <td>{{ professor[0] }}</td>
+                          <td>{{ professor[1] }}</td>
+                          <td>{{ professor[3].strftime('%d/%m/%Y %H:%M') if professor[3] else '-' }}</td>
+
+                          <!-- Botão de deletar -->
+                          <td>
+                              <button class="btn-delete"
+                                onclick="deletarUsuario({{ professor[0] }}, '{{ professor[1] }}')">
+                                Deletar
+                              </button>
+                          </td>
+                      </tr>
+                      {% endfor %}
+                  {% else %}
+                      <!-- Caso não haja professores -->
+                      <tr>
+                          <td colspan="4" class="empty">Nenhum professor cadastrado</td>
+                      </tr>
+                  {% endif %}
+              </tbody>
+          </table>
+      </div>
+
+      <!-- Botão para voltar à tela de cadastro -->
+      <div class="actions">
+          <a href="{{ url_for('cadastro') }}" class="btn-back">Voltar ao Cadastro</a>
+      </div>
+
+  </main>
+
+  <!-- Script JS para funcionamento das abas e exclusão -->
+  <script src="{{ url_for('static', filename='js/tabela.js') }}"></script>
+</body>
+</html>

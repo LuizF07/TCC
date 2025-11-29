@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <title>Comunidade SESI</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+  <!-- Arquivo CSS principal da sala -->
+  <link rel="stylesheet" href="/static/css/sala.css" />
+
+  <!-- Ícones da biblioteca Boxicons -->
+  <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+
+  <!-- Biblioteca do Socket.IO para comunicação em tempo real -->
+  <script src="https://cdn.socket.io/4.6.1/socket.io.min.js"></script>
+</head>
+
+<body>
+  <div class="container">
+
+    <!-- Barra lateral com lista de usuários -->
+    <aside class="side">
+
+      <!-- Cabeçalho da barra lateral -->
+      <div class="side-header">
+        <h3>Usuários Online</h3>
+
+        <!-- Botão de desconectar do chat -->
+        <button class="logout-btn" id="logoutBtn" title="Sair do chat">
+          <i class='bx bx-log-out'></i>
+        </button>
+      </div>
+
+      <!-- Lista dinâmica de usuários -->
+      <ul id="users"></ul>
+    </aside>
+
+    <!-- Área principal do chat -->
+    <main class="chat" role="main" aria-label="Área de chat">
+
+      <!-- Cabeçalho do chat com nome da sala e informações do usuário -->
+      <header>
+        <div class="chat-header-info">
+          <span class="chat-to-user">Sala de Aula</span>
+          <div id="meinfo" aria-live="polite"></div>
+        </div>
+      </header>
+
+      <!-- Seção onde as mensagens serão exibidas -->
+      <section id="messages" class="messages" aria-live="polite" aria-relevant="additions"></section>
+
+      <!-- Formulário de envio de mensagens e arquivos -->
+      <form id="form" autocomplete="off" aria-label="Enviar mensagem">
+
+        <!-- Input de arquivo oculto -->
+        <input type="file" id="fileInput" accept="image/*,audio/*" style="display: none;" />
+
+        <!-- Container da pré-visualização de imagem -->
+        <div id="imagePreviewContainer" class="image-preview-container">
+
+          <!-- Cabeçalho da pré-visualização com botão de cancelar -->
+          <div class="preview-header">
+            <button type="button" id="cancelPreviewBtn" class="cancel-preview-btn" title="Cancelar">
+              <i class='bx bx-x'></i>
+            </button>
+          </div>
+
+          <!-- Conteúdo da pré-visualização -->
+          <div class="preview-content">
+            <img id="imagePreview" src="" alt="Pré-visualização da imagem" class="image-preview" />
+
+            <!-- Campo opcional para legenda da imagem -->
+            <textarea id="captionInput" placeholder="Adicionar legenda (opcional)..." class="caption-input"></textarea>
+          </div>
+        </div>
+
+        <!-- Área onde ficam o input de texto e os botões quando NÃO está enviando imagem -->
+        <div id="textInputContainer" class="text-input-container">
+
+          <!-- Botão de anexar arquivos -->
+          <button type="button" id="attachBtn" aria-label="Anexar arquivo">
+            <i class='bx bx-paperclip'></i>
+          </button>
+
+          <!-- Caixa de texto da mensagem -->
+          <input id="input" placeholder="Type your message here..." autofocus aria-required="true" />
+
+          <!-- Botão de gravar áudio -->
+          <button type="button" id="audioBtn" aria-label="Gravar áudio">
+            <i class='bx bx-microphone'></i>
+          </button>
+        </div>
+
+        <!-- Botão de enviar -->
+        <button type="submit" id="sendBtn" aria-label="Enviar mensagem">
+          <i class='bx bx-send'></i>
+        </button>
+
+        <!-- Nome do arquivo selecionado (quando não é imagem) -->
+        <div id="fileName" class="file-name"></div>
+      </form>
+    </main>
+  </div>
+
+<script>
+
+// Nome do usuário vindo do backend Flask
+const username = "{{ username }}";
+const room = "2DD";
+
+// Informação da role do usuário
+let userRole = 'user';
+let isModerator = false;
+
+// Exibe informações do usuário na interface
+document.getElementById('meinfo').innerText = `Você: ${username} — Sala: ${room}`;
+
+// Conexão com o servidor via Socket.IO
+const socket = io();
+
+// Ao conectar, entrar na sala
+socket.on('connect', () => {
+  socket.emit('join', { username, room });
+});
+
+// Recebe a role (moderador ou usuário)
+socket.on('user_role', (data) => {
+  userRole = data.role;
+  isModerator = (userRole === 'moderator');
+
+  // Atualiza a interface se for moderador
+  if (isModerator) {
+    document.getElementById('meinfo').innerText =
+      `Você: ${username} (Moderador) — Sala: ${room}`;
+  }
+});
+
+// Botão de logout
+document.getElementById('logoutBtn').addEventListener('click', () => {
+  if (confirm('Deseja realmente sair do chat?')) {
+    socket.emit('leave');
+    socket.disconnect();
+    window.location.href = "/home";
+  }
+});
+
+// Atualização da lista de usuários online
+socket.on('users', (data) => {
+  const usersList = document.getElementById('users');
+  usersList.innerHTML = '';
+
+  data.forEach(userObj => {
+    const user = userObj.username;
+    const role = userObj.role;
+
+    const li = document.createElement('li');
+
+    // Badge para moderador
+    const roleBadge = (role === 'moderator')
+      ? '<span class="moderator-badge">MOD</span>'
+      : '';
+
+    li.innerHTML = `
+      <div class="avatar"></div>
+
+      <div class="user-info">
+        <span class="username">${user} ${roleBadge}</span>
+        <span class="last-message">Online</span>
+      </div>
+
+      <span class="time">${user === username ? 'Você' : 'Online'}</span>
+    `;
+
+    // Botão de remover usuário (apenas moderador)
+    if (user !== username && isModerator) {
+      const btn = document.createElement('button');
+      btn.textContent = 'Remover';
+      btn.className = 'remove-user-btn';
+
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (confirm(`Quer mesmo remover o usuário "${user}"?`)) {
+          socket.emit('remove_user', { usernameToRemove: user });
+        }
+      });
+
+      li.querySelector('.user-info').appendChild(btn);
+    }
+
+    usersList.appendChild(li);
+  });
+});
+
+// Recebe mensagens do sistema
+socket.on('system_message', (data) => { addSystemMessage(data.msg); });
+
+// Recebe mensagens comuns
+socket.on('message', (data) => {
+  addMessage(data.username, data.msg, data.id, data.type, data.url);
+});
+
+// Mensagem excluída
+socket.on('delete_message', (data) => {
+  const el = document.querySelector(`.message[data-id="${data.id}"]`);
+  if (el) el.remove();
+});
+
+// Mensagem editada
+socket.on('edit_message', (data) => {
+  const el = document.querySelector(`.message[data-id="${data.id}"]`);
+  if (el) el.querySelector('.message-text').textContent = data.newMsg;
+});
+
+// Evita HTML nas mensagens
+function escapeHtml(text) {
+  const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+  return String(text).replace(/[&<>"']/g, m => map[m]);
+}
+
+// Exibe mensagens do sistema
+function addSystemMessage(msg) {
+  const container = document.getElementById('messages');
+  const el = document.createElement('div');
+  el.className = 'system';
+  el.textContent = msg;
+  container.appendChild(el);
+  container.scrollTop = container.scrollHeight;
+}
+
+// Fecha todos os menus flutuantes abertos
+function closeAllContextMenus() {
+  document.querySelectorAll('.context-menu').forEach(menu => {
+    menu.classList.remove('active');
+  });
+}
+
+function formatTime(seconds) {
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = Math.floor(seconds % 60);
+  return `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+}
+
+// Função principal para adicionar mensagens no chat
+function addMessage(user, msg, id, type = 'text', url = null) {
+
+  const container = document.getElementById('messages');
+  const el = document.createElement('div');
+
+  el.className = 'message';
+  el.setAttribute('data-id', id);
+  el.setAttribute('data-type', type);
+
+  let isMyMessage = user === username;
+
+  let menuHtml = '';
+  let messageContentHtml = '';
+
+  // Permissões
+  let canDelete = isMyMessage || isModerator;
+  let canEdit = isMyMessage && type === 'text';
+
+  // Renderizar imagem
+  if (type === 'image' && url) {
+    messageContentHtml = `<img src="${url}" class="chat-image"/>`;
+  }
+
+  // Renderizar áudio
+  else if (type === 'audio' && url) {
+    messageContentHtml = `
+      <div class="audio-player-custom" data-audio-url="${url}">
+        <audio src="${url}" preload="metadata"></audio>
+
+        <div class="player-controls">
+          <button class="play-pause-btn"><i class='bx bx-play'></i></button>
+
+          <div class="progress-container">
+            <div class="progress-bar"></div>
+          </div>
+
+          <span class="current-time">00:00</span>
+        </div>
+      </div>
+    `;
+  }
+
+  // Mensagem de texto
+  else {
+    messageContentHtml = `<span class="message-text">${escapeHtml(msg)}</span>`;
+  }
+
+  // Menu de opções (editar/excluir)
+  if (canEdit || canDelete) {
+    menuHtml = `
+      <div class="menu-trigger always-visible">
+        <i class='bx bx-dots-vertical-rounded'></i>
+
+        <div class="context-menu">
+          ${canEdit ? `<div class="menu-item edit-action"><i class='bx bx-edit-alt'></i> Editar</div>` : ''}
+          ${canDelete ? `<div class="menu-item delete-action"><i class='bx bx-trash'></i> Excluir</div>` : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  el.innerHTML = `
+    <div class="message-content">
+      ${!isMyMessage && type === 'text' ? `<strong>${escapeHtml(user)}:</strong> ` : ''}
+      ${messageContentHtml}
+    </div>
+    ${menuHtml}
+  `;
+
+  if (isMyMessage) el.classList.add('mine');
+
+  // Lógica do menu de contexto
+  const menuTrigger = el.querySelector('.menu-trigger');
+  const contextMenu = el.querySelector('.context-menu');
+
+  if (menuTrigger) {
+    menuTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeAllContextMenus();
+      contextMenu.classList.toggle('active');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!menuTrigger.contains(e.target)) {
+        contextMenu.classList.remove('active');
+      }
+    });
+  }
+
+  // Excluir mensagem
+  const deleteAction = el.querySelector('.delete-action');
+  if (deleteAction) {
+    deleteAction.addEventListener('click', () => {
+      closeAllContextMenus();
+      socket.emit('delete_message', { id });
+    });
+  }
+
+  // Editar mensagem
+  const editAction = el.querySelector('.edit-action');
+  if (editAction) {
+    editAction.addEventListener('click', () => {
+
+      closeAllContextMenus();
+
+      const messageTextSpan = el.querySelector('.message-text');
+      el.querySelector('.message-content').style.display = 'none';
+      menuTrigger.style.display = 'none';
+
+      // Caixa de edição
+      const textarea = document.createElement('textarea');
+      textarea.value = msg;
+      textarea.className = 'edit-textarea';
+
+      el.appendChild(textarea);
+
+      // Botões salvar/cancelar
+      const controls = document.createElement('div');
+      controls.className = 'edit-controls';
+
+      const saveBtn = document.createElement('button');
+      saveBtn.className = 'edit-save-btn';
+      saveBtn.textContent = 'Salvar';
+
+      const cancelBtn = document.createElement('button');
+      cancelBtn.className = 'edit-cancel-btn';
+      cancelBtn.textContent = 'Cancelar';
+
+      controls.appendChild(saveBtn);
+      controls.appendChild(cancelBtn);
+      el.appendChild(controls);
+
+      const cleanup = () => {
+        textarea.remove();
+        controls.remove();
+        el.querySelector('.message-content').style.display = '';
+        menuTrigger.style.display = '';
+      };
+
+      cancelBtn.addEventListener('click', cleanup);
+
+      saveBtn.addEventListener('click', () => {
+        const newText = textarea.value.trim();
+
+        if (newText === '') {
+          alert('Mensagem não pode ficar vazia.');
+          return;
+        }
+
+        messageTextSpan.textContent = newText;
+        cleanup();
+
+        socket.emit('edit_message', { id, newMsg: newText });
+      });
+    });
+  }
+
+  // Adiciona no chat
+  container.appendChild(el);
+  container.scrollTop = container.scrollHeight;
+
+  // Ativa player de áudio customizado
+  if (type === 'audio' && url) {
+    initializeCustomAudioPlayer(el);
+  }
+}
+
+// Lógica do Player de Áudio personalizado
+function initializeCustomAudioPlayer(messageElement) {
+
+  const player = messageElement.querySelector('.audio-player-custom');
+  const audio = player.querySelector('audio');
+  const playPauseBtn = player.querySelector('.play-pause-btn');
+  const progressBar = player.querySelector('.progress-bar');
+  const progressContainer = player.querySelector('.progress-container');
+  const currentTimeSpan = player.querySelector('.current-time');
+
+  // Play/Pause
+  playPauseBtn.addEventListener('click', () => {
+
+    // Pausar outros players
+    document.querySelectorAll('.audio-player-custom audio').forEach(otherAudio => {
+      if (otherAudio !== audio && !otherAudio.paused) {
+        otherAudio.pause();
+        otherAudio.closest('.audio-player-custom')
+          .querySelector('.play-pause-btn')
+          .innerHTML = '<i class="bx bx-play"></i>';
+      }
+    });
+
+    // Play ou Pause
+    if (audio.paused) {
+      audio.play();
+      playPauseBtn.innerHTML = '<i class="bx bx-pause"></i>';
+    } else {
+      audio.pause();
+      playPauseBtn.innerHTML = '<i class="bx bx-play"></i>';
+    }
+  });
+
+  // Barra de progresso do áudio
+  audio.addEventListener('timeupdate', () => {
+    const progress = (audio.currentTime / audio.duration) * 100;
+    progressBar.style.width = progress + '%';
+    currentTimeSpan.textContent = formatTime(audio.currentTime);
+  });
+
+  // Quando termina
+  audio.addEventListener('ended', () => {
+    playPauseBtn.innerHTML = '<i class="bx bx-play"></i>';
+    progressBar.style.width = '0%';
+    currentTimeSpan.textContent = '00:00';
+  });
+
+  // Pular posição do áudio ao clicar na barra
+  progressContainer.addEventListener('click', (e) => {
+    const rect = progressContainer.getBoundingClientRect();
+    const percentage = (e.clientX - rect.left) / rect.width;
+    audio.currentTime = percentage * audio.duration;
+  });
+}
+
+// ------------------
+// ENVIO DE MENSAGEM
+// ------------------
+
+const form = document.getElementById('form');
+const input = document.getElementById('input');
+const attachBtn = document.getElementById('attachBtn');
+const fileInput = document.getElementById('fileInput');
+const audioBtn = document.getElementById('audioBtn');
+const fileNameDisplay = document.getElementById('fileName');
+
+// Pré-visualização de imagem
+const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+const imagePreview = document.getElementById('imagePreview');
+const captionInput = document.getElementById('captionInput');
+const cancelPreviewBtn = document.getElementById('cancelPreviewBtn');
+const textInputContainer = document.getElementById('textInputContainer');
+
+let selectedFile = null;
+let mediaRecorder = null;
+let audioChunks = [];
+let isRecording = false;
+
+// Resetar estado de anexos
+function resetFileInput() {
+  selectedFile = null;
+  fileInput.value = '';
+  fileNameDisplay.textContent = '';
+  imagePreviewContainer.classList.remove('active');
+  textInputContainer.style.display = 'flex';
+  captionInput.value = '';
+}
+
+// Clique no botão de anexar
+attachBtn.addEventListener('click', () => fileInput.click());
+
+// Quando seleciona um arquivo
+fileInput.addEventListener('change', (e) => {
+  selectedFile = e.target.files[0];
+
+  if (!selectedFile) {
+    resetFileInput();
+    return;
+  }
+
+  const isImage = selectedFile.type.startsWith('image/');
+
+  // Pré-visualização de imagem
+  if (isImage) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      imagePreview.src = e.target.result;
+      imagePreviewContainer.classList.add('active');
+      textInputContainer.style.display = 'none';
+    };
+    reader.readAsDataURL(selectedFile);
+  }
+
+  // Para áudio, só mostra nome do arquivo
+  else {
+    fileNameDisplay.textContent = `Arquivo selecionado: ${selectedFile.name}`;
+    imagePreviewContainer.classList.remove('active');
+    textInputContainer.style.display = 'flex';
+  }
+});
+
+// Cancelar preview de imagem
+cancelPreviewBtn.addEventListener('click', (e) => {
+  e.preventDefault();
+  resetFileInput();
+});
+
+// GRAVAÇÃO DE ÁUDIO
+audioBtn.addEventListener('click', async () => {
+
+  if (!isRecording) {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+      mediaRecorder = new MediaRecorder(stream);
+      audioChunks = [];
+
+      mediaRecorder.ondataavailable = (event) => audioChunks.push(event.data);
+
+      mediaRecorder.onstop = () => {
+        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+        const audioFile = new File([audioBlob], 'audio.webm', { type: 'audio/webm' });
+        uploadFile(audioFile, 'audio');
+        stream.getTracks().forEach(track => track.stop());
+      };
+
+      mediaRecorder.start();
+      isRecording = true;
+      audioBtn.innerHTML = '<i class="bx bx-stop"></i>';
+      audioBtn.classList.add('recording');
+
+    } catch (err) {
+      alert('Erro ao acessar o microfone: ' + err.message);
+    }
+  }
+
+  else {
+    mediaRecorder.stop();
+    isRecording = false;
+    audioBtn.innerHTML = '<i class="bx bx-microphone"></i>';
+    audioBtn.classList.remove('recording');
+  }
+});
+
+// Envio do formulário
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+
+  // Enviando arquivo
+  if (selectedFile) {
+    const fileType = selectedFile.type.startsWith('image/') ? 'image' : 'audio';
+    const caption = captionInput.value.trim();
+
+    uploadFile(selectedFile, fileType, caption);
+    resetFileInput();
+  }
+
+  // Enviando texto
+  else if (input.value.trim()) {
+    socket.emit('message', { msg: input.value });
+    input.value = '';
+  }
+});
+
+// Upload ao servidor Flask
+function uploadFile(file, type, caption = '') {
+
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('username', username);
+  formData.append('type', type);
+
+  // Caso imagem tenha legenda → envia legenda como mensagem separada
+  if (type === 'image' && caption) {
+    // Backend não suporta legenda junto
+    // Enviaremos separadamente
+  }
+
+  fetch('/upload', {
+    method: 'POST',
+    body: formData
+  })
+  .then((res) => res.json())
+  .then((data) => {
+    if (caption && type === 'image') {
+      socket.emit('message', { msg: caption });
+    }
+  })
+  .catch(() => alert('Erro ao enviar arquivo.'));
+}
+
+</script>
+
+</body>
+</html>

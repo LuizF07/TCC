@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Ícone da aba -->
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo.png') }}">
+
+  <title>Comunidade SESI</title>
+
+  <!-- Ícones Boxicons -->
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+
+  <!-- CSS da Página Home -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+</head>
+<body>
+
+  <!-- ==== Faixa superior decorativa ==== -->
+  <div class="top-bar"><span></span></div>
+
+  <!-- ==== Cabeçalho superior ==== -->
+ <header>
+  <!-- Área do logo -->
+  <a href="{{ url_for('home') }}" class="logo-area">
+    <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo SESI">
+    <div class="logo-text">
+        SISTEMA EDUCACIONAL<br>COMUNICATIVO
+    </div>
+  </a>
+
+  <!-- Área do usuário com menu dropdown -->
+  <div class="user-area">
+    <i class="bx bx-user-circle user-icon" id="userMenu"></i>
+
+    <!-- Menu que abre ao clicar no ícone do usuário -->
+    <div class="dropdown" id="dropdownMenu">
+      <a href="{{ url_for('login') }}">
+        <i class='bx bx-log-out'></i>Sair da Conta
+      </a>
+    </div>
+  </div>
+</header>
+
+
+  <!-- ==== Barra de Navegação ==== -->
+  <nav>
+    <!-- Cada link da navbar leva para uma página do Flask -->
+    <a href="{{ url_for('chats') }}"><i class="bx bx-chat"></i> Chats</a>
+    <a href="{{ url_for('calendario') }}"><i class="bx bx-calendar"></i> Calendário</a>
+    <a href="{{ url_for('comunicados') }}"><i class="bx bx-bell"></i> Comunicados</a>
+    <a href="{{ url_for('sala') }}"><i class="bx bx-door-open"></i> Sala</a>
+    <a href="{{ url_for('biblioteca') }}"><i class="bx bx-book"></i> Biblioteca</a>
+  </nav>
+
+  <!-- ==== Conteúdo principal da página ==== -->
+  <main>
+
+    <!-- Parte esquerda: slideshow -->
+    <div class="main-left">
+      <div class="slideshow-container">
+
+        <!-- Slide 1 (ativo por padrão) -->
+        <div class="slide active">
+          <img src="{{ url_for('static', filename='img/slide1.png') }}" alt="Slide 1">
+        </div>
+
+        <!-- Slide 2 -->
+        <div class="slide">
+          <img src="{{ url_for('static', filename='img/slide2.png') }}" alt="Slide 2">
+        </div>
+
+        <!-- Slide 3 -->
+        <div class="slide">
+          <img src="{{ url_for('static', filename='img/slide3.png') }}" alt="Slide 3">
+        </div>
+      </div>
+    </div>
+
+    <!-- Parte direita: banners estáticos -->
+    <div class="main-right">
+      <img src="{{ url_for('static', filename='img/sesi1.jpg') }}" alt="Banner 1">
+      <img src="{{ url_for('static', filename='img/sesi2.jpg') }}" alt="Banner 2">
+    </div>
+  </main>
+
+
+  <!-- ==== Seção de Notícias ==== -->
+  <section class="noticias-section">
+
+    <!-- Título da seção -->
+    <div class="noticias-header">
+      <h2>NOTÍCIAS</h2>
+    </div>
+    
+    <!-- Grid com cartões de notícias -->
+    <div class="noticias-grid">
+
+      <!-- ===================== NOTÍCIA 1 ===================== -->
+      <div class="noticia-card">
+
+        <!-- Imagem da notícia -->
+        <img src="https://cronos-media.sesisenaisp.org.br/api/media/1-0/files?img=img_8_250820_8b74ab35-897d-425c-aee3-6920f50e0002_o.avif" alt="Notícia 1" class="noticia-imagem">
+
+        <div class="noticia-conteudo">
+          <div class="noticia-categoria">MULTIMÍDIA</div>
+
+          <h3 class="noticia-titulo">
+            O TRI É DELAS: SESI Araraquara é o primeiro tricampeão consecutivo da LBF
+          </h3>
+
+          <p class="noticia-descricao">
+            Vitória histórica no campeonato de basquete feminino consolida o time como o maior da história da liga.
+          </p>
+
+          <!-- Link que leva para a notícia completa -->
+          <a href="https://www.sesisp.org.br/noticia/historico-sesi-araraquara-e-o-primeiro-tricampeao-consecutivo-da-lbf" class="noticia-link">
+            Ler mais <i class='bx bx-chevron-right'></i>
+          </a>
+        </div>
+      </div>
+
+
+      <!-- ===================== NOTÍCIA 2 ===================== -->
+      <div class="noticia-card">
+
+        <img src="https://cronos-media.sesisenaisp.org.br/api/media/1-0/files?img=img_65_250725_edd7b986-c7ed-4211-9d4c-011086990bdb_o.avif" alt="Notícia 2" class="noticia-imagem">
+
+        <div class="noticia-conteudo">
+          <div class="noticia-categoria">EDUCAÇÃO</div>
+
+          <h3 class="noticia-titulo">
+            Passaporte para o Futuro: Programa amplia oportunidades
+          </h3>
+
+          <p class="noticia-descricao">
+            Programa leva 35 alunos para estudar no exterior e amplia horizontes para jovens talentos.
+          </p>
+
+          <a href="https://www.sesisp.org.br/noticia/na-segunda-edicao-passaporte-para-o-futuro-amplia-oportunidades-e-leva-35-alunos-do-sesi-sp-para-estudar-no-exterior" class="noticia-link">
+            Ler mais <i class='bx bx-chevron-right'></i>
+          </a>
+        </div>
+      </div>
+
+
+      <!-- ===================== NOTÍCIA 3 ===================== -->
+      <div class="noticia-card">
+
+        <img src="https://cronos-media.sesisenaisp.org.br/api/media/1-0/files?img=img_66_250703_ccfa7a73-8136-4b36-8343-2b21e985c9ce_o.jpg&tipo=p" alt="Notícia 3" class="noticia-imagem">
+
+        <div class="noticia-conteudo">
+          <div class="noticia-categoria">CULTURA</div>
+
+          <h3 class="noticia-titulo">
+            Série de sucesso "Mundo da Lua" ganha nova versão na TV Cultura
+          </h3>
+
+          <p class="noticia-descricao">
+            Clássico dos anos 90 retorna com nova temporada, mantendo o espírito da série original.
+          </p>
+
+          <a href="https://www.sesisp.org.br/noticia/mundo-da-lua-ganha-nova-versao-na-tv-cultura" class="noticia-link">
+            Ler mais <i class='bx bx-chevron-right'></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+
+  <!-- ==== Rodapé ==== -->
+  <footer class="footer">
+    <div class="footer-container">
+
+      <!-- Coluna 2: Links úteis -->
+      <div class="footer-col">
+        <h4>Recursos</h4>
+        <ul>
+          <li><a href="{{ url_for('biblioteca') }}">Biblioteca</a></li>
+          <li><a href="{{ url_for('calendario') }}">Calendário</a></li>
+        </ul>
+      </div>
+
+      <!-- Coluna 3: Redes sociais -->
+      <div class="footer-col">
+        <h4>Conecte-se</h4>
+        <div class="social-links">
+          <a href="#"><i class='bx bxl-facebook'></i></a>
+          <a href="#"><i class='bx bxl-instagram'></i></a>
+          <a href="#"><i class='bx bxl-linkedin'></i></a>
+          <a href="#"><i class='bx bxl-youtube'></i></a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Texto final do rodapé -->
+    <div class="footer-bottom">
+      <p>&copy; 2025 Comunidade SESI SENAI. Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+
+  <!-- ==== Arquivo JavaScript da página ==== -->
+  <script src="{{ url_for('static', filename='js/home.js') }}"></script>
+
+</body>
+</html>

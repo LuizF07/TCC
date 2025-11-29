@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Ícone da aba do site -->
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo.png') }}">
+
+    <title>Comunidade SESI</title>
+
+    <!-- CSS da página de cadastro -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cadastro.css') }}">
+</head>
+<body>
+
+    <!-- Contêiner geral da tela -->
+    <div class="container">
+
+        <!-- Card central contendo o formulário -->
+        <div class="card">
+
+            <!-- Logo do sistema -->
+            <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo SEC" class="logo">
+
+            <h2>Cadastrar Usuário</h2>
+
+            <!-- Exibe mensagens flash do Flask (erros, alertas, avisos) -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <!-- Cada mensagem recebe sua categoria (success, error etc.) -->
+                  <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
+            <!-- Formulário de cadastro -->
+            <form method="POST" action="{{ url_for('cadastro') }}">
+
+                <!-- Campo do nome de usuário -->
+                <input type="text" name="usuario" placeholder="Nome de usuário..." required>
+
+                <!-- Campo da senha -->
+                <input type="password" name="senha" placeholder="Senha..." required>
+
+                <!-- Seleção do tipo de usuário (radio button) -->
+                <div class="checkboxes">
+                    <label>
+                        <input type="radio" name="tipo" value="Professor" required>
+                        Professor
+                    </label>
+
+                    <label>
+                        <input type="radio" name="tipo" value="Aluno" required>
+                        Aluno
+                    </label>
+                </div>
+
+                <!-- Botão de envio do formulário -->
+                <button type="submit">Cadastrar</button>
+            </form>
+
+            <!-- Links adicionais abaixo do formulário -->
+            <div class="links">
+                <!-- Link para visualizar tabela com usuários cadastrados -->
+                <a href="{{ url_for('tabela') }}">Visualizar Cadastros</a>
+
+                <!-- Link para sair / voltar para login -->
+                <a href="{{ url_for('login') }}" class="logout">Sair da Conta</a>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Arquivo JS externo da página -->
+    <script src="{{ url_for('static', filename='js/cadastro.js') }}"></script>
+
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- Ícone da aba -->
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo.png') }}">
+  
+  <title>Comunidade SESI</title>
+
+  <!-- Biblioteca de ícones Boxicons -->
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+
+  <!-- Arquivo CSS da página de chats -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/chats.css') }}">
+</head>
+<body>
+
+    <!-- Faixa decorativa superior -->
+    <div class="top-bar"><span></span></div>
+    
+  <!-- ==== Header ==== -->
+  <header>
+    <!-- Área do logo com link para a Home -->
+    <a href="{{ url_for('home') }}" class="logo-area">
+      <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo SESI">
+      <div class="logo-text">SISTEMA EDUCACIONAL<br>COMUNICATIVO</div>
+    </a>
+
+    <!-- Área do usuário (ícone + menu dropdown) -->
+    <div class="user-area">
+      <i class="bx bx-user-circle user-icon" id="userMenu"></i>
+
+      <!-- Menu dropdown que aparece ao clicar no ícone -->
+      <div class="dropdown" id="dropdownMenu">
+        <a href="{{ url_for('login') }}">
+          <i class='bx bx-log-out'></i>Sair da Conta
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==== Navbar ==== -->
+  <nav>
+    <!-- Cada item envia para uma rota do Flask -->
+    <a href="{{ url_for('home') }}"><i class="bx bx-log-out"></i> Voltar</a>
+    <a href="{{ url_for('calendario') }}"><i class="bx bx-calendar"></i> Calendário</a>
+    <a href="{{ url_for('comunicados') }}"><i class="bx bx-bell"></i> Comunicados</a>
+    <a href="{{ url_for('sala') }}"><i class="bx bx-door-open"></i> Sala</a>
+    <a href="{{ url_for('biblioteca') }}"><i class="bx bx-book"></i> Biblioteca</a>
+  </nav>
+
+  <!-- ==== Conteúdo Principal ==== -->
+  <main>
+        <h2 class="titulo-canais">CHATS</h2>
+        <br>
+
+        <!-- Primeira linha de canais -->
+       <div class="canais">
+
+            <!-- Canal Matemática com rota configurada -->
+            <div class="canal">
+                <h3>Matemática</h3>
+                <a href="{{ url_for('chatM') }}" class="btn">Entrar</a>
+            </div>
+
+            <!-- Os canais abaixo ainda não têm rota configurada -->
+            <div class="canal">
+                <h3>Português</h3>
+                <a href="{{ url_for }}" class="btn">Entrar</a>
+            </div>
+            <div class="canal">
+                <h3>Química</h3>
+                <a href="{{ url_for }}" class="btn">Entrar</a>
+            </div>
+            <div class="canal">
+                <h3>Geografia</h3>
+                <a href="{{ url_for }}" class="btn">Entrar</a>
+            </div>
+        </div>
+
+        <!-- Segunda linha de canais -->
+        <div class="canais">
+            <div class="canal">
+                <h3>Biologia</h3>
+                <a href="{{ url_for }}" class="btn">Entrar</a>
+            </div>
+            <div class="canal">
+                <h3>Física</h3>
+                <a href="{{ url_for }}" class="btn">Entrar</a>
+            </div>
+            <div class="canal">
+                <h3>Inglês</h3>
+                <a href="{{ url_for }}" class="btn">Entrar</a>
+            </div>
+            <div class="canal">
+                <h3>História</h3>
+                <a href="{{ url_for }}" class="btn">Entrar</a>
+            </div>
+        </div>
+    </main>
+
+  <!-- ==== Script JS ==== -->
+  <script>
+    // Seleciona o ícone do usuário e o menu dropdown
+    const userIcon = document.getElementById("userMenu");
+    const dropdown = document.getElementById("dropdownMenu");
+
+    // Mostra ou esconde o menu ao clicar no ícone
+    userIcon.addEventListener("click", () => {
+      dropdown.classList.toggle("active");
+    });
+
+    // Fecha o dropdown ao clicar fora dele
+    document.addEventListener("click", (e) => {
+      if (!userIcon.contains(e.target) && !dropdown.contains(e.target)) {
+        dropdown.classList.remove("active");
+      }
+    });
+  </script>
+</body>
+</html>
+

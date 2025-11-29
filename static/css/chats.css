@@ -1,0 +1,300 @@
+/* ==== Global ==== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  background: #fff;
+  overflow-x: hidden;
+  animation: fadeInBody 1s ease forwards;
+}
+
+@keyframes fadeInBody {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ==== Top bar ==== */
+.top-bar {
+  background: #a30000;
+  height: 17px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 20px;
+  color: white;
+  font-weight: bold;
+  font-size: 13px;
+  animation: slideDown 0.5s ease forwards;
+}
+
+@keyframes slideDown {
+  from { transform: translateY(-20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* ==== Header ==== */
+header {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  padding: 20px 40px;
+  border-bottom: 2px solid #a30000;
+  gap: 20px;
+  position: relative;
+  background: #fff;
+}
+
+.logo-area {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  text-decoration: none;
+  transition: transform 0.3s ease, filter 0.3s ease;
+}
+
+.logo-area img {
+  height: 150px;
+  position: absolute;
+  margin-left: -100px;
+}
+
+.logo-text {
+  font-size: 14px;
+  color: #333;
+  line-height: 18px;
+  border-left: 2px solid #a30000;
+  padding-left: 10px;
+  margin-left: 100px;
+}
+
+.logo-area:hover {
+  transform: scale(1.05);
+  filter: brightness(1.1);
+}
+.user-area {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+}
+
+.user-icon {
+    font-size: 32px;
+    color: #a30000;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+}
+
+.user-icon:hover {
+    transform: scale(1.2);
+}
+/* ==== Dropdown ==== */
+.dropdown {
+  display: none;
+  position: absolute;
+  top: 50px;
+  right: 0;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  min-width: 180px;
+  z-index: 10;
+}
+
+.dropdown.active {
+  display: block;
+}
+
+.dropdown a {
+  padding: 12px 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: background 0.3s;
+  font-size: 14px;
+  color: #333;
+  text-decoration: none;
+}
+
+.dropdown a:hover {
+  background: #f5f5f5;
+  color: #a30000;
+}
+
+.dropdown i {
+  font-size: 18px;
+  color: #a30000;
+}
+
+
+/* ==== Navbar ==== */
+nav {
+    display: flex;
+    justify-content: center;
+    gap: 70px;
+    padding: 14px 0;
+    border-bottom: 1px solid #ddd;
+    background: #fff;
+}
+
+nav a {
+    text-align: center;
+    text-decoration: none;
+    color: #333;
+    font-size: 14px;
+    font-weight: 500;
+    position: relative;
+    transition: color 0.3s ease, transform 0.3s ease;
+}
+
+nav a:hover {
+    color: #a30000;
+    transform: translateY(-3px);
+}
+
+nav a::after {
+    content: "";
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 2px;
+    background: #a30000;
+    transition: width 0.3s ease;
+}
+
+nav a:hover::after {
+    width: 60%;
+}
+
+nav i {
+    display: block;
+    font-size: 24px;
+    margin-bottom: 4px;
+    color: #a30000;
+    transition: transform 0.3s ease;
+}
+
+nav a:hover i {
+    transform: scale(1.2);
+}
+
+/* ==== Main ==== */
+main {
+    display: flex;
+    flex-direction: column; /* em coluna */
+    align-items: center;    /* centraliza */
+    padding: 5px;
+    gap: 0px;
+}
+
+.main-left { flex: 2; position: relative; }
+
+.main-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.main-right img {
+    width: 100%;
+    border-radius: 3px;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeInUp 0.7s forwards;
+}
+
+.main-right img:nth-child(1) { animation-delay: 0.2s; }
+.main-right img:nth-child(2) { animation-delay: 0.5s; }
+
+@keyframes fadeInUp {
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ==== CANAIS ==== */
+.titulo-canais {
+    margin: 40px 0 10px;
+    font-size: 22px;
+    font-weight: bold;
+    text-align: center;
+    color: #080808;
+    display: inline-block;
+    padding-bottom: 5px;
+}
+
+.canais {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;     /* permite quebrar linha */
+    gap: 70px 100px;     /* espaço vertical | horizontal */
+    margin-top: 30px;
+}
+
+.canal {
+    background: #f7caca;
+    padding: 20px 0; /* espaço interno */
+    border-radius: 20px;
+    width: 220px;
+    text-align: center;
+    transition: transform 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px; /* espaço entre título, imagem e botão */
+}
+
+.canal:hover {
+    transform: scale(1.05);
+}
+
+.canal h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.canal img {
+    width: 100px;
+    margin: 0;
+}
+
+/* Botão */
+.btn {
+    display: inline-block;
+    background: #b62025;
+    color: white;
+    text-decoration: none;
+    padding: 10px 30px;
+    border-radius: 25px;
+    font-weight: bold;
+    transition: background 0.3s ease;
+    margin-top: 15px; /* espaço acima do botão */
+}
+
+.btn:hover {
+    background: #8e1a1f;
+}
+
+/* ==== Responsividade ==== */
+@media (max-width: 768px) {
+    .canais {
+        flex-direction: column;
+        align-items: center;
+        gap: 40px;
+    }
+
+    .logo-area img {
+        height: 100px;   /* menor no celular */
+        max-width: 150px;
+    }
+}

@@ -1,0 +1,830 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+
+/* Cores Principais - Paleta Vermelha e Cinza (Inspirada na Imagem) */
+:root {
+  --vermelho-principal: #d32f2f; /* Vermelho principal (Substituindo o Azul) */
+  --vermelho-claro: #ffebee; /* Vermelho muito claro para destaque */
+  --vermelho-escuro: #b71c1c; /* Vermelho escuro para hover */
+  --cinza-fundo: #e8e8e8; /* Fundo cinza claro (Background) */
+  --cinza-container: #ffffff; /* Fundo branco do container */
+  --cinza-claro: #f5f5f5; /* Fundo dos balões de mensagem recebidas */
+  --cinza-texto: #1f2937;
+  --borda-clara: #e0e0e0;
+  --borda-escura: #ccc;
+}
+
+* {
+  box-sizing: border-box;
+  font-family: 'Inter', sans-serif;
+}
+
+/* Fundo Cinza - TELA TODA */
+body {
+  margin: 0;
+  background: var(--cinza-fundo); 
+  color: var(--cinza-texto);
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.container {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: var(--cinza-container);
+  overflow: hidden;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+/* ==================================== */
+/* Barra Lateral (Lista de Chats) */
+/* ==================================== */
+.side {
+  width: 320px;
+  background: var(--cinza-container); 
+  color: var(--cinza-texto);
+  padding: 0; 
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--borda-clara);
+}
+
+/* Novo cabeçalho da barra lateral com botão de sair */
+.side-header {
+  padding: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--borda-clara);
+  background: #fafafa;
+}
+
+.side-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--cinza-texto);
+}
+
+.logout-btn {
+  width: 30px;
+  height: 30px;
+  background: none;
+  color: var(--vermelho-principal);
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s, color 0.2s;
+  flex-shrink: 0;
+}
+
+.logout-btn:hover {
+  background: var(--vermelho-claro);
+  color: var(--vermelho-escuro);
+}
+
+.logout-btn i {
+  font-size: 22px;
+}
+
+.side h2 { /* Removido o h2 que simulava o campo de busca */
+  display: none;
+}
+
+.side ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  flex-grow: 1;
+  overflow-y: auto;
+}
+
+.side li {
+  padding: 10px 15px;
+  margin-bottom: 0;
+  background: transparent;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.2s;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--borda-clara);
+  position: relative;
+}
+
+.side li:hover {
+  background: #f5f5f5;
+}
+
+.side li.active-chat { 
+  background: var(--vermelho-principal); 
+  color: white;
+}
+
+.side li.active-chat .username,
+.side li.active-chat .last-message,
+.side li.active-chat .time {
+  color: white;
+}
+
+.avatar {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  background: #ccc; /* Simulação de avatar */
+  margin-right: 10px;
+  flex-shrink: 0;
+}
+
+.user-info {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.username {
+  font-weight: 600;
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Badge de Moderador */
+.moderator-badge {
+  display: inline-block;
+  background: var(--vermelho-principal);
+  color: white;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.last-message {
+  font-size: 13px;
+  color: #666;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.time {
+  font-size: 12px;
+  color: #999;
+  align-self: flex-start;
+  margin-left: 10px;
+  flex-shrink: 0;
+}
+
+/* Botão remover usuário na lista lateral */
+.remove-user-btn {
+  background-color: var(--vermelho-escuro); 
+  border: none;
+  color: white;
+  padding: 4px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 10px;
+  margin-top: 5px;
+  transition: background-color 0.3s;
+  display: block;
+}
+
+.remove-user-btn:hover {
+  background-color: #900; 
+}
+
+
+/* ==================================== */
+/* Área de Chat Principal e Fundo */
+/* ==================================== */
+.chat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--cinza-container);
+}
+
+/* Cabeçalho do Chat */
+header {
+  padding: 15px 20px;
+  color: #333;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+  font-size: 18px;
+  letter-spacing: 0;
+  user-select: none;
+  border-bottom: 1px solid var(--borda-clara);
+  background: #fafafa;
+}
+
+.chat-header-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-to-user {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+#meinfo {
+  font-weight: 400;
+  font-size: 12px;
+  opacity: 0.85;
+  color: #666; 
+}
+
+/* Área de Mensagens - COM IMAGEM DE FUNDO */
+.messages {
+  padding: 20px 30px;
+  overflow-y: auto;
+  flex: 1;
+  background-color: #fcfcfc; /* Cor de fallback */
+  background-image: url('/static/img/fundo_chat.png'); /* Imagem de fundo */
+  background-repeat: repeat;
+  background-size: 150px; /* Ajuste o tamanho conforme a imagem */
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--vermelho-principal) transparent;
+}
+
+/* Estilo do Balão de Mensagem (Outras Pessoas - Esquerda) */
+.message {
+  max-width: 60%;
+  padding: 10px 15px;
+  background: var(--cinza-claro);
+  border-radius: 8px; 
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); 
+  font-weight: 400;
+  color: #333;
+  word-wrap: break-word;
+  position: relative;
+  align-self: flex-start;
+  line-height: 1.4;
+  display: flex; 
+  align-items: flex-start;
+  gap: 5px;
+}
+
+/* Estilo do Balão de Mensagem (Meu Usuário - Direita) */
+.message.mine { 
+  background: var(--vermelho-principal); 
+  color: #fff;
+  align-self: flex-end; 
+  flex-direction: row-reverse; 
+}
+
+.message-content {
+  flex-grow: 1;
+  position: relative;
+}
+
+.message strong {
+  font-weight: 600;
+  color: #333;
+  display: block;
+  margin-bottom: 3px;
+}
+
+.message.mine strong {
+  color: #fff;
+}
+
+/* Triângulo (Ponta do Balão) */
+.message::before {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-style: solid;
+}
+
+/* Triângulo para mensagens de Outros (Esquerda) */
+.message:not(.mine)::before {
+  border-width: 0 10px 10px 0;
+  border-color: transparent var(--cinza-claro) transparent transparent;
+  left: -9px;
+  top: 0;
+}
+
+/* Triângulo para mensagens Próprias (Direita) */
+.message.mine::before {
+  border-width: 0 0 10px 10px;
+  border-color: transparent transparent transparent var(--vermelho-principal);
+  right: -9px;
+  top: 0;
+}
+
+.system {
+  font-style: italic;
+  font-size: 13px;
+  color: #6b7280;
+  text-align: center;
+  padding: 8px 0;
+  user-select: none;
+}
+
+/* ==================================== */
+/* Estilos para Conteúdo Multimídia */
+/* ==================================== */
+
+.chat-image {
+  max-width: 100%;
+  max-height: 250px;
+  border-radius: 6px;
+  display: block;
+  margin-top: 5px;
+}
+
+/* ==================================== */
+/* NOVO: Player de Áudio Customizado */
+/* ==================================== */
+
+.audio-player-custom {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+  width: 250px; /* Largura fixa para o player */
+}
+
+.audio-player-custom audio {
+  display: none; /* Esconde o player nativo */
+}
+
+.player-controls {
+  display: flex;
+  align-items: center;
+  flex-grow: 1;
+  gap: 8px;
+}
+
+.play-pause-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  background-color: #333;
+  color: white;
+  flex-shrink: 0;
+  padding: 0;
+}
+
+.message.mine .play-pause-btn {
+  background-color: white;
+  color: var(--vermelho-principal);
+}
+
+.play-pause-btn i {
+  font-size: 18px;
+  margin-left: 2px; /* Ajuste visual para o ícone de play */
+}
+
+.progress-container {
+  flex-grow: 1;
+  height: 4px;
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 2px;
+  position: relative;
+  cursor: pointer;
+}
+
+.message.mine .progress-container {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: var(--vermelho-principal); /* Cor de progresso */
+  border-radius: 2px;
+  transition: width 0.1s linear;
+}
+
+.message.mine .progress-bar {
+  background: white;
+}
+
+.current-time {
+  font-size: 12px;
+  color: #666;
+  flex-shrink: 0;
+}
+
+.message.mine .current-time {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+
+/* ==================================== */
+/* Menu de Contexto (Três Pontos) - Fixo */
+/* ==================================== */
+
+.menu-trigger {
+  position: relative;
+  cursor: pointer;
+  opacity: 1; /* AGORA SEMPRE VISÍVEL */
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 5px; /* Alinha com o topo do balão */
+}
+
+/* Remove o hover que escondia */
+.message:hover .menu-trigger {
+  opacity: 1;
+}
+
+.menu-trigger i {
+  font-size: 18px;
+  color: #999;
+}
+
+.message.mine .menu-trigger i {
+  color: #fff;
+}
+
+/* Estilo do Menu Flutuante */
+.context-menu {
+  position: absolute;
+  top: 100%; 
+  right: 0;
+  background: white;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 20;
+  min-width: 120px;
+  padding: 5px 0;
+  display: none; 
+}
+
+.context-menu.active {
+  display: block; 
+}
+
+.message.mine .context-menu {
+  right: auto;
+  left: 0; 
+}
+
+.menu-item {
+  padding: 8px 15px;
+  font-size: 14px;
+  color: var(--cinza-texto);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background-color 0.2s;
+}
+
+.menu-item:hover {
+  background-color: var(--vermelho-claro);
+  color: var(--vermelho-principal);
+}
+
+.menu-item i {
+  font-size: 16px;
+}
+
+/* ==================================== */
+/* Formulário de Envio de Mensagem */
+/* ==================================== */
+
+form {
+  display: flex;
+  padding: 15px 20px;
+  background: var(--cinza-container);
+  border-top: 1px solid var(--borda-clara);
+  gap: 10px;
+  align-items: flex-end; /* Alinha o botão de envio com o final */
+}
+
+.text-input-container {
+  display: flex;
+  flex: 1;
+  gap: 10px;
+  align-items: center;
+}
+
+.text-input-container input {
+  flex: 1;
+  padding: 12px 18px;
+  border: 1px solid #ccc;
+  border-radius: 24px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.3s, box-shadow 0.3s;
+  background: #fafafa;
+}
+
+.text-input-container input:focus {
+  border-color: var(--vermelho-principal);
+  box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.1);
+  background: white;
+}
+
+/* Estilos para a Pré-visualização de Imagem */
+.image-preview-container {
+  flex: 1;
+  display: none; /* Escondido por padrão */
+  flex-direction: column;
+  border: 1px solid var(--borda-clara);
+  border-radius: 8px;
+  overflow: hidden;
+  max-height: 250px;
+}
+
+.image-preview-container.active {
+  display: flex;
+}
+
+.preview-header {
+  display: flex;
+  justify-content: flex-end;
+  padding: 5px;
+  background: #f5f5f5;
+}
+
+.cancel-preview-btn {
+  width: 30px;
+  height: 30px;
+  background: none;
+  color: #666;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s;
+}
+
+.cancel-preview-btn:hover {
+  background: #e0e0e0;
+}
+
+.preview-content {
+  display: flex;
+  padding: 10px;
+  gap: 10px;
+  align-items: flex-end;
+  background: white;
+}
+
+.image-preview {
+  max-width: 100px;
+  max-height: 100px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.caption-input {
+  flex: 1;
+  border: 1px solid var(--borda-escura);
+  border-radius: 4px;
+  padding: 8px;
+  font-size: 14px;
+  resize: none;
+  height: 100px;
+  font-family: 'Inter', sans-serif;
+}
+
+.caption-input:focus {
+  border-color: var(--vermelho-principal);
+  outline: none;
+}
+
+/* Estilo para os botões (Anexo, Áudio, Enviar) */
+#attachBtn, #audioBtn, #sendBtn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: none;
+  color: #666;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: color 0.2s, background-color 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+#attachBtn:hover, #audioBtn:hover {
+  color: var(--vermelho-principal);
+}
+
+#sendBtn {
+  background: var(--vermelho-principal);
+  color: white;
+  box-shadow: 0 2px 6px rgba(211, 47, 47, 0.3);
+}
+
+#sendBtn:hover {
+  background: var(--vermelho-escuro);
+}
+
+#audioBtn.recording {
+  color: white;
+  background: var(--vermelho-principal);
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(211, 47, 47, 0.4); }
+  70% { box-shadow: 0 0 0 10px rgba(211, 47, 47, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(211, 47, 47, 0); }
+}
+
+#attachBtn i, #audioBtn i, #sendBtn i {
+  font-size: 20px;
+}
+
+.file-name {
+  font-size: 12px;
+  color: var(--vermelho-principal);
+  padding: 5px 0;
+  position: absolute;
+  bottom: 0;
+  left: 20px;
+  /* Escondido quando a pré-visualização estiver ativa */
+  z-index: 10;
+}
+
+/* ==================================== */
+/* Estilos para Edição de Mensagem */
+/* ==================================== */
+
+.edit-textarea {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--borda-escura);
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: 'Inter', sans-serif;
+  resize: vertical;
+  min-height: 60px;
+  margin-bottom: 8px;
+}
+
+.edit-controls {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.edit-save-btn,
+.edit-cancel-btn {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background-color 0.2s;
+}
+
+.edit-save-btn {
+  background: var(--vermelho-principal);
+  color: white;
+}
+
+.edit-save-btn:hover {
+  background: var(--vermelho-escuro);
+}
+
+.edit-cancel-btn {
+  background: #e0e0e0;
+  color: #333;
+}
+
+.edit-cancel-btn:hover {
+  background: #ccc;
+}
+
+/* ==================================== */
+/* Scrollbar Customizada */
+/* ==================================== */
+
+.messages::-webkit-scrollbar {
+  width: 8px;
+}
+
+.messages::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.messages::-webkit-scrollbar-thumb {
+  background: var(--vermelho-principal);
+  border-radius: 4px;
+}
+
+.messages::-webkit-scrollbar-thumb:hover {
+  background: var(--vermelho-escuro);
+}
+
+.side ul::-webkit-scrollbar {
+  width: 6px;
+}
+
+.side ul::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.side ul::-webkit-scrollbar-thumb {
+  background: #ccc;
+  border-radius: 3px;
+}
+
+.side ul::-webkit-scrollbar-thumb:hover {
+  background: #999;
+}
+
+/* ===================== */
+/* 🔹 Responsividade     */
+/* ===================== */
+
+@media (max-width: 1024px) {
+  .container {
+    flex-direction: column; 
+    height: 100vh;
+    width: 100%;
+    border-radius: 0;
+  }
+
+  .side {
+    width: 100%;
+    border-radius: 0;
+    padding: 0;
+    max-height: 40vh;
+  }
+
+  .chat {
+    flex: 1;
+    border-radius: 0;
+  }
+
+  header {
+    flex-direction: column;
+    gap: 8px;
+    font-size: 18px;
+    text-align: center;
+  }
+}
+
+@media (max-width: 600px) {
+  .message {
+    max-width: 85%;
+  }
+  
+  .menu-trigger {
+    opacity: 1;
+  }
+  
+  form {
+    padding: 10px;
+  }
+  
+  form input {
+    padding: 10px 15px;
+  }
+  
+  #attachBtn, #audioBtn, #sendBtn {
+    width: 35px;
+    height: 35px;
+  }
+  
+  #attachBtn i, #audioBtn i, #sendBtn i {
+    font-size: 18px;
+  }
+}
